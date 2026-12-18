@@ -210,20 +210,37 @@
       color: var(--muted);
       line-height: 1.4;
     }
-    input, select {
+    input, select, textarea {
       padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: 4px;
       background: var(--bg);
       color: var(--ink);
       font-size: 0.88rem;
+      font-family: inherit;
     }
-    input:focus, select:focus {
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--line-strong);
     }
     input:disabled {
       background: var(--surface);
+      color: var(--muted);
+    }
+    .full-span {
+      grid-column: 1 / -1;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
@@ -278,6 +295,11 @@
       text-align: right;
       white-space: nowrap;
     }
+    td.raw-cell {
+      max-width: 280px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     th {
       background: var(--surface);
       color: var(--muted);
@@ -311,7 +333,7 @@
     <div class="hero">
       <div>
         <h1>أداة جمع بيانات سوق العمل العراقي — 2026</h1>
-        <p>نموذج إدخال منضبط بـ 24 حقل مع تخزين محلي وتصدير CSV متوافق مع Excel</p>
+        <p>نموذج إدخال منضبط بـ 25 حقل مع تخزين محلي وتصدير CSV متوافق مع Excel</p>
       </div>
       <div class="target-inline">
         <label style="flex-direction:row;align-items:center;gap:6px;margin:0;color:var(--muted);">
@@ -496,6 +518,17 @@
           <label>Key_Skill <input type="text" id="Key_Skill" placeholder="Not Mentioned" /></label>
         </div>
 
+        <div class="group-label">المصدر النصي الكامل (للتدقيق والمراجعة)</div>
+        <div class="grid">
+          <label class="full-span">Raw_Post_Text
+            <textarea id="Raw_Post_Text" placeholder="الصق نص المنشور الكامل هنا كما هو (يقبل نصوص طويلة وأسطر متعددة)..."></textarea>
+            <div class="meta-row">
+              <span class="hint">يُستخدم كمرجع تدقيق للتحقق من صحة الحقول أو تدريب نماذج الاستخراج لاحقاً.</span>
+              <span id="rawTextCounter">0 حرف</span>
+            </div>
+          </label>
+        </div>
+
         <div class="actions">
           <button type="submit" class="primary">حفظ السجل</button>
           <button type="button" id="exportBtn">تصدير CSV</button>
@@ -528,7 +561,7 @@
       "Job_Title_Raw","Job_Category","Governorate","Work_Mode","Work_Schedule",
       "Shift_Start","Shift_End","Salary_Mentioned","Salary_Amount","Contract_Mentioned",
       "Gender_Req","Nationality_Req","Degree_Req","Experience_Req","Language_Req",
-      "Language_Level","Appearance_Req","Key_Skill"
+      "Language_Level","Appearance_Req","Key_Skill","Raw_Post_Text"
     ];
 
     const ROWS_KEY = "iraq_jobs_2026_rows";
@@ -541,6 +574,9 @@
 
     const targetInput = document.getElementById("dailyTarget");
     targetInput.value = localStorage.getItem(TARGET_KEY) || "2";
+
+    const rawTextInput = document.getElementById("Raw_Post_Text");
+    const rawTextCounter = document.getElementById("rawTextCounter");
 
     const todayStr = () => new Date().toISOString().slice(0, 10);
     document.getElementById("Posted_Date").value = todayStr();
@@ -558,6 +594,10 @@
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
+    }
+
+    function updateRawCounter() {
+      rawTextCounter.textContent = `${rawTextInput.value.length} حرف`;
     }
 
     function setStatus(text, isError = false) {
@@ -659,7 +699,11 @@
 
       document.getElementById("tbodyRows").innerHTML = rows.map((r, idx) =>
         `<tr>` +
-        COLUMNS.map(c => `<td>${escapeHtml(r[c] ?? "")}</td>`).join("") +
+        COLUMNS.map(c => {
+          const val = escapeHtml(r[c] ?? "");
+          const cls = c === "Raw_Post_Text" ? ' class="raw-cell" title="' + val + '"' : "";
+          return `<td${cls}>${val}</td>`;
+        }).join("") +
         `<td><button type="button" class="row-del" data-index="${idx}" title="حذف السطر" aria-label="حذف السطر">${CLOSE_ICON_SVG}</button></td>` +
         `</tr>`
       ).join("");
@@ -700,6 +744,8 @@
       }
       return records;
     }
+
+    rawTextInput.addEventListener("input", updateRawCounter);
 
     document.getElementById("addPlatformBtn").addEventListener("click", () => {
       const input = document.getElementById("newPlatformInput");
@@ -764,12 +810,24 @@
         return;
       }
 
+      const hasSalaryHintInRaw =
+        row.Salary_Mentioned === "No" &&
+        row.Raw_Post_Text !== "Not Mentioned" &&
+        /(راتب|دينار|دولار|iqd|usd|\$|ألف|الف|مليون)/i.test(row.Raw_Post_Text);
+
       rows.push(row);
       saveRows();
       document.getElementById("Job_Title_Raw").value = "";
       document.getElementById("Job_Category").value = "";
       document.getElementById("Salary_Amount").value = "";
-      setStatus(`تم حفظ السجل ${row.Post_ID}.`);
+      rawTextInput.value = "";
+      updateRawCounter();
+
+      if (hasSalaryHintInRaw) {
+        setStatus(`تم حفظ السجل ${row.Post_ID} — تنبيه: النص الأصلي يذكر راتباً بينما Salary_Mentioned = No.`, true);
+      } else {
+        setStatus(`تم حفظ السجل ${row.Post_ID}.`);
+      }
       renderTable();
     });
 
@@ -835,6 +893,7 @@
 
     renderPlatformSelect();
     syncSalaryField();
+    updateRawCounter();
     renderTable();
   </script>
 </body>
