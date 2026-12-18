@@ -286,6 +286,24 @@
       top: 0;
     }
     tbody tr:hover { background: var(--surface); }
+    .row-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0;
+    }
+    .row-del:hover {
+      background: var(--alert-bg);
+      border-color: #fecaca;
+      color: var(--alert-fg);
+    }
   </style>
 </head>
 <body>
@@ -552,6 +570,10 @@
       localStorage.setItem(PLATFORMS_KEY, JSON.stringify(platforms));
     }
 
+    function saveRows() {
+      localStorage.setItem(ROWS_KEY, JSON.stringify(rows));
+    }
+
     function renderPlatformSelect() {
       const select = document.getElementById("Platform");
       const current = select.value;
@@ -617,13 +639,35 @@
       if (!mentioned) amt.value = "";
     }
 
+    function deleteRow(index) {
+      const target = rows[index];
+      if (!target) return;
+      const label = `${target.Post_ID || ""} (${target.Job_Title_Raw || ""})`.trim();
+      if (!confirm(`تحذير: هل تريد حذف السجل ${label}؟`)) return;
+
+      rows.splice(index, 1);
+      saveRows();
+      renderTable();
+      setStatus(`تم حذف السجل ${label}.`, true);
+    }
+
     function renderTable() {
       document.getElementById("Post_ID").value = nextId();
       document.getElementById("countLabel").textContent = rows.length;
-      document.getElementById("theadRow").innerHTML = COLUMNS.map(c => `<th>${escapeHtml(c)}</th>`).join("");
-      document.getElementById("tbodyRows").innerHTML = rows.map(r =>
-        `<tr>${COLUMNS.map(c => `<td>${escapeHtml(r[c] ?? "")}</td>`).join("")}</tr>`
+      document.getElementById("theadRow").innerHTML =
+        COLUMNS.map(c => `<th>${escapeHtml(c)}</th>`).join("") + `<th>إجراء</th>`;
+
+      document.getElementById("tbodyRows").innerHTML = rows.map((r, idx) =>
+        `<tr>` +
+        COLUMNS.map(c => `<td>${escapeHtml(r[c] ?? "")}</td>`).join("") +
+        `<td><button type="button" class="row-del" data-index="${idx}" title="حذف السطر" aria-label="حذف السطر">${CLOSE_ICON_SVG}</button></td>` +
+        `</tr>`
       ).join("");
+
+      document.querySelectorAll(".row-del").forEach(btn => {
+        btn.addEventListener("click", () => deleteRow(Number(btn.dataset.index)));
+      });
+
       renderBalanceBar();
     }
 
@@ -721,7 +765,7 @@
       }
 
       rows.push(row);
-      localStorage.setItem(ROWS_KEY, JSON.stringify(rows));
+      saveRows();
       document.getElementById("Job_Title_Raw").value = "";
       document.getElementById("Job_Category").value = "";
       document.getElementById("Salary_Amount").value = "";
@@ -774,7 +818,7 @@
       }
 
       savePlatforms();
-      localStorage.setItem(ROWS_KEY, JSON.stringify(rows));
+      saveRows();
       renderPlatformSelect();
       renderTable();
       e.target.value = "";
