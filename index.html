@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أداة جمع بيانات سوق العمل العراقي — 2026</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --ink: #171717;
+      --muted: #737373;
+      --line: #e5e5e5;
+      --line-strong: #171717;
+      --alert-bg: #fef2f2;
+      --alert-line: #dc2626;
+      --alert-fg: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      line-height: 1.6;
+      padding: 36px 18px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    /* عنوان بدون كونتينر */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .hero p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .target-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .target-inline input {
+      width: 60px;
+      padding: 5px 7px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--ink);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* ملاحظات بصيغة نقاط متطابقة بكل الشاشات */
+    .rules {
+      list-style: none;
+      margin: 0 0 26px;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .rules li {
+      position: relative;
+      padding: 6px 20px 6px 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .rules li::before {
+      content: "•";
+      position: absolute;
+      right: 4px;
+      top: 5px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .rules li strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .rules li.alert {
+      color: var(--alert-fg);
+    }
+    .rules li.alert::before,
+    .rules li.alert strong {
+      color: var(--alert-fg);
+    }
+
+    /* المنصات */
+    .platforms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .p-item {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 12px 14px;
+      background: var(--bg);
+    }
+    .p-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .p-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0;
+    }
+    .p-close:hover {
+      background: var(--alert-bg);
+      color: var(--alert-fg);
+    }
+    .p-val {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .p-state {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .p-state.warn { color: var(--alert-fg); }
+
+    /* الأقسام */
+    .block { margin-bottom: 32px; }
+    .block-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .block-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .add-platform {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .add-platform input {
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 0.86rem;
+      width: 185px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .group-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin: 20px 0 10px;
+    }
+    .group-label:first-child { margin-top: 0; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.88rem;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--line-strong);
+    }
+    input:disabled {
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    button, .btn-file {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover, .btn-file:hover { border-color: var(--line-strong); }
+    button.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+    button.danger {
+      background: var(--alert-bg);
+      border-color: #fecaca;
+      color: var(--alert-fg);
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      min-height: 20px;
+      color: var(--ink);
+    }
+    .status.error { color: var(--alert-fg); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+    tbody tr:hover { background: var(--surface); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <h1>أداة جمع بيانات سوق العمل العراقي — 2026</h1>
+        <p>نموذج إدخال منضبط بـ 24 حقل مع تخزين محلي وتصدير CSV متوافق مع Excel</p>
+      </div>
+      <div class="target-inline">
+        <label style="flex-direction:row;align-items:center;gap:6px;margin:0;color:var(--muted);">
+          <span>الهدف اليومي لكل منصة</span>
+          <input type="number" id="dailyTarget" min="1" max="100" value="2" />
+        </label>
+      </div>
+    </div>
+
+    <ul class="rules">
+      <li><strong>الهدف اليومي:</strong> العدد المطلوب إدخاله يومياً من كل منصة (مثلاً 2 من كل منصة) للحفاظ على توازن العينة.</li>
+      <li><strong>توحيد الفئات:</strong> وحّد التسمية بين الجميع قبل الحفظ (مثلاً كاشير ← Sales، محاسب ← Accounting) واسأل عند الشك.</li>
+      <li class="alert"><strong>التصدير والحذف:</strong> يجب التنسيق بين كل الأطراف قبل تصدير الملف النهائي أو مسح البيانات المحلية.</li>
+    </ul>
+
+    <section class="platforms" id="platformsBar"></section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>إدخال نصه جديدة</h2>
+        <div class="add-platform">
+          <input type="text" id="newPlatformInput" placeholder="منصة جديدة (مثال: TikTok)" />
+          <button type="button" id="addPlatformBtn">إضافة</button>
+        </div>
+      </div>
+
+      <form id="jobForm" novalidate>
+        <div class="group-label">المصدر والبيانات الأساسية</div>
+        <div class="grid">
+          <label>Post_ID <input type="text" id="Post_ID" readonly /></label>
+          <label>Posted_Date <input type="date" id="Posted_Date" required /></label>
+          <label>Platform <select id="Platform" required></select></label>
+          <label>Source_Page <input type="text" id="Source_Page" required placeholder="مثال: وظائف بغداد" /></label>
+          <label>Source_Type
+            <select id="Source_Type">
+              <option value="Group_Post">Group_Post</option>
+              <option value="Official_Page">Official_Page</option>
+              <option value="Job_Board">Job_Board</option>
+            </select>
+          </label>
+          <label>Company_Name <input type="text" id="Company_Name" placeholder="Not Mentioned" /></label>
+        </div>
+
+        <div class="group-label">تفاصيل الوظيفة والموقع</div>
+        <div class="grid">
+          <label>Job_Title_Raw
+            <input type="text" id="Job_Title_Raw" required placeholder="مثال: كاشير أو موظف مبيعات" />
+            <span class="hint">اكتب المسمى الوظيفي كما ورد في الإعلان (مثلاً: كاشير، محاسب، سائق توصيل).</span>
+          </label>
+          <label>Job_Category
+            <input type="text" id="Job_Category" list="categoryHints" placeholder="مثال: Sales" />
+            <datalist id="categoryHints">
+              <option value="Sales"></option>
+              <option value="Accounting"></option>
+              <option value="IT"></option>
+              <option value="Hospitality"></option>
+              <option value="Delivery"></option>
+              <option value="Healthcare"></option>
+              <option value="Marketing"></option>
+            </datalist>
+            <span class="hint">إدخال حر موحّد بين الجميع — اسأل قبل اعتماد فئة جديدة.</span>
+          </label>
+          <label>Governorate
+            <select id="Governorate" required>
+              <option value="Baghdad">Baghdad (بغداد)</option>
+              <option value="Basra">Basra (البصرة)</option>
+              <option value="Nineveh">Nineveh (نينوى)</option>
+              <option value="Erbil">Erbil (أربيل)</option>
+              <option value="Sulaymaniyah">Sulaymaniyah (السليمانية)</option>
+              <option value="Duhok">Duhok (دهوك)</option>
+              <option value="Halabja">Halabja (حلبجة)</option>
+              <option value="Kirkuk">Kirkuk (كركوك)</option>
+              <option value="Anbar">Anbar (الأنبار)</option>
+              <option value="Diyala">Diyala (ديالى)</option>
+              <option value="Saladin">Saladin (صلاح الدين)</option>
+              <option value="Babylon">Babylon (بابل)</option>
+              <option value="Karbala">Karbala (كربلاء)</option>
+              <option value="Najaf">Najaf (النجف)</option>
+              <option value="Wasit">Wasit (واسط)</option>
+              <option value="Maysan">Maysan (ميسان)</option>
+              <option value="Dhi Qar">Dhi Qar (ذي قار)</option>
+              <option value="Muthanna">Muthanna (المثنى)</option>
+              <option value="Qadisiyyah">Qadisiyyah (القادسية)</option>
+              <option value="Not Mentioned">Not Mentioned</option>
+            </select>
+          </label>
+          <label>Work_Mode
+            <select id="Work_Mode">
+              <option value="Onsite">Onsite</option>
+              <option value="Remote">Remote</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="group-label">الدوام والراتب والعقد</div>
+        <div class="grid">
+          <label>Work_Schedule
+            <select id="Work_Schedule">
+              <option value="Full-Time">Full-Time</option>
+              <option value="Part-Time">Part-Time</option>
+              <option value="Shifts">Shifts</option>
+              <option value="Not Mentioned">Not Mentioned</option>
+            </select>
+          </label>
+          <label>Shift_Start (24h) <input type="time" id="Shift_Start" /></label>
+          <label>Shift_End (24h) <input type="time" id="Shift_End" /></label>
+          <label>Salary_Mentioned
+            <select id="Salary_Mentioned">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </label>
+          <label>Salary_Amount <input type="text" id="Salary_Amount" disabled placeholder="مثال: 600,000 IQD" /></label>
+          <label>Contract_Mentioned
+            <select id="Contract_Mentioned">
+              <option value="Not Mentioned">Not Mentioned</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="group-label">المتطلبات والمهارات</div>
+        <div class="grid">
+          <label>Gender_Req
+            <select id="Gender_Req">
+              <option value="Not Mentioned">Not Mentioned</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Any">Any</option>
+            </select>
+          </label>
+          <label>Nationality_Req
+            <select id="Nationality_Req">
+              <option value="Not Mentioned">Not Mentioned</option>
+              <option value="Iraqi">Iraqi</option>
+              <option value="Syrian">Syrian</option>
+              <option value="Any">Any</option>
+            </select>
+          </label>
+          <label>Degree_Req
+            <select id="Degree_Req">
+              <option value="Not Mentioned">Not Mentioned</option>
+              <option value="None">None</option>
+              <option value="High School">High School</option>
+              <option value="Bachelor">Bachelor</option>
+            </select>
+          </label>
+          <label>Experience_Req
+            <select id="Experience_Req">
+              <option value="Not Mentioned">Not Mentioned</option>
+              <option value="None / Fresh">None / Fresh</option>
+              <option value="1-2 Years">1-2 Years</option>
+              <option value="3+ Years">3+ Years</option>
+            </select>
+          </label>
+          <label>Language_Req
+            <select id="Language_Req">
+              <option value="Not Mentioned">Not Mentioned</option>
+              <option value="Arabic">Arabic</option>
+              <option value="English">English</option>
+              <option value="Arabic & English">Arabic & English</option>
+              <option value="Kurdish">Kurdish</option>
+            </select>
+          </label>
+          <label>Language_Level
+            <select id="Language_Level">
+              <option value="Not Mentioned">Not Mentioned</option>
+              <option value="Basic">Basic</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Fluent / Advanced">Fluent / Advanced</option>
+            </select>
+          </label>
+          <label>Appearance_Req
+            <select id="Appearance_Req">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+              <option value="Not Mentioned">Not Mentioned</option>
+            </select>
+          </label>
+          <label>Key_Skill <input type="text" id="Key_Skill" placeholder="Not Mentioned" /></label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary">حفظ السجل</button>
+          <button type="button" id="exportBtn">تصدير CSV</button>
+          <label class="btn-file">
+            دمج ملف CSV
+            <input type="file" id="importFile" accept=".csv" hidden />
+          </label>
+          <button type="button" class="danger" id="clearBtn">مسح السجلات المحلية</button>
+        </div>
+        <div class="status" id="statusMsg"></div>
+      </form>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>السجلات المحفوظة (<span id="countLabel">0</span>)</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr id="theadRow"></tr></thead>
+          <tbody id="tbodyRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const COLUMNS = [
+      "Post_ID","Posted_Date","Platform","Source_Page","Source_Type","Company_Name",
+      "Job_Title_Raw","Job_Category","Governorate","Work_Mode","Work_Schedule",
+      "Shift_Start","Shift_End","Salary_Mentioned","Salary_Amount","Contract_Mentioned",
+      "Gender_Req","Nationality_Req","Degree_Req","Experience_Req","Language_Req",
+      "Language_Level","Appearance_Req","Key_Skill"
+    ];
+
+    const ROWS_KEY = "iraq_jobs_2026_rows";
+    const PLATFORMS_KEY = "iraq_jobs_2026_platforms";
+    const TARGET_KEY = "iraq_jobs_2026_target";
+
+    const DEFAULT_PLATFORMS = ["Facebook", "Telegram", "LinkedIn"];
+    let platforms = JSON.parse(localStorage.getItem(PLATFORMS_KEY) || "null") || DEFAULT_PLATFORMS;
+    let rows = JSON.parse(localStorage.getItem(ROWS_KEY) || "[]");
+
+    const targetInput = document.getElementById("dailyTarget");
+    targetInput.value = localStorage.getItem(TARGET_KEY) || "2";
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    document.getElementById("Posted_Date").value = todayStr();
+
+    const CLOSE_ICON_SVG = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    `;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function setStatus(text, isError = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.classList.toggle("error", isError);
+    }
+
+    function savePlatforms() {
+      localStorage.setItem(PLATFORMS_KEY, JSON.stringify(platforms));
+    }
+
+    function renderPlatformSelect() {
+      const select = document.getElementById("Platform");
+      const current = select.value;
+      select.innerHTML = platforms.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+      if (platforms.includes(current)) select.value = current;
+    }
+
+    function deletePlatform(name) {
+      if (platforms.length <= 1) {
+        setStatus("تحذير: لا يمكن حذف آخر منصة متبقية.", true);
+        return;
+      }
+      const hasRows = rows.some(r => r.Platform === name);
+      const msg = hasRows
+        ? `تحذير: توجد سجلات مرتبطة بالمنصة "${name}". هل تريد حذف المنصة من القائمة فقط؟`
+        : `تحذير: هل تريد حذف المنصة "${name}"؟`;
+      if (!confirm(msg)) return;
+
+      platforms = platforms.filter(p => p !== name);
+      savePlatforms();
+      renderPlatformSelect();
+      renderBalanceBar();
+      setStatus(`تم حذف المنصة: ${name}`);
+    }
+
+    function renderBalanceBar() {
+      const target = Math.max(1, Number(targetInput.value) || 2);
+      const today = todayStr();
+      const bar = document.getElementById("platformsBar");
+      bar.innerHTML = platforms.map(p => {
+        const count = rows.filter(r => r.Platform === p && r.Posted_Date === today).length;
+        const done = count >= target;
+        return `
+          <div class="p-item">
+            <div class="p-head">
+              <span>${escapeHtml(p)}</span>
+              <button type="button" class="p-close" data-platform="${escapeHtml(p)}" title="حذف المنصة" aria-label="حذف المنصة">${CLOSE_ICON_SVG}</button>
+            </div>
+            <div class="p-val">${count} / ${target}</div>
+            <div class="p-state ${done ? "" : "warn"}">${done ? "مكتمل" : "ناقص"}</div>
+          </div>
+        `;
+      }).join("");
+
+      bar.querySelectorAll(".p-close").forEach(btn => {
+        btn.addEventListener("click", () => deletePlatform(btn.dataset.platform));
+      });
+    }
+
+    function nextId() {
+      let maxNum = 0;
+      for (const r of rows) {
+        const m = /^P-(\d+)$/.exec(String(r.Post_ID || ""));
+        if (m) maxNum = Math.max(maxNum, Number(m[1]));
+      }
+      return "P-" + String(maxNum + 1).padStart(3, "0");
+    }
+
+    function syncSalaryField() {
+      const mentioned = document.getElementById("Salary_Mentioned").value === "Yes";
+      const amt = document.getElementById("Salary_Amount");
+      amt.disabled = !mentioned;
+      if (!mentioned) amt.value = "";
+    }
+
+    function renderTable() {
+      document.getElementById("Post_ID").value = nextId();
+      document.getElementById("countLabel").textContent = rows.length;
+      document.getElementById("theadRow").innerHTML = COLUMNS.map(c => `<th>${escapeHtml(c)}</th>`).join("");
+      document.getElementById("tbodyRows").innerHTML = rows.map(r =>
+        `<tr>${COLUMNS.map(c => `<td>${escapeHtml(r[c] ?? "")}</td>`).join("")}</tr>`
+      ).join("");
+      renderBalanceBar();
+    }
+
+    function parseCSV(text) {
+      const clean = text.replace(/^\uFEFF/, "");
+      const records = [];
+      let row = [], cur = "", inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cur += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ",") { row.push(cur); cur = ""; }
+          else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+            if (ch === "\r") i++;
+            row.push(cur);
+            if (row.some(cell => cell.trim() !== "")) records.push(row);
+            row = []; cur = "";
+          } else { cur += ch; }
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur);
+        if (row.some(cell => cell.trim() !== "")) records.push(row);
+      }
+      return records;
+    }
+
+    document.getElementById("addPlatformBtn").addEventListener("click", () => {
+      const input = document.getElementById("newPlatformInput");
+      const name = input.value.trim();
+      if (!name) {
+        setStatus("تحذير: اكتب اسم المنصة قبل الإضافة.", true);
+        return;
+      }
+      if (platforms.some(p => p.toLowerCase() === name.toLowerCase())) {
+        setStatus("تحذير: هذه المنصة موجودة مسبقاً.", true);
+        return;
+      }
+      platforms.push(name);
+      savePlatforms();
+      renderPlatformSelect();
+      renderBalanceBar();
+      input.value = "";
+      setStatus(`تمت إضافة المنصة: ${name}`);
+    });
+
+    document.getElementById("Salary_Mentioned").addEventListener("change", syncSalaryField);
+    targetInput.addEventListener("change", () => {
+      const val = Math.max(1, Number(targetInput.value) || 2);
+      targetInput.value = val;
+      localStorage.setItem(TARGET_KEY, String(val));
+      renderBalanceBar();
+    });
+
+    document.getElementById("jobForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const row = {};
+      COLUMNS.forEach(c => {
+        const val = (document.getElementById(c).value || "").trim();
+        row[c] = val || "Not Mentioned";
+      });
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(row.Posted_Date)) {
+        setStatus("تحذير: صيغة التاريخ يجب أن تكون YYYY-MM-DD.", true);
+        return;
+      }
+      if (row.Source_Page === "Not Mentioned" || row.Job_Title_Raw === "Not Mentioned") {
+        setStatus("تحذير: حقلا Source_Page و Job_Title_Raw مطلوبان.", true);
+        return;
+      }
+      if (row.Salary_Mentioned === "Yes" && row.Salary_Amount === "Not Mentioned") {
+        setStatus("تحذير: أدخل قيمة الراتب لأن Salary_Mentioned = Yes.", true);
+        return;
+      }
+      if (row.Shift_Start !== "Not Mentioned" && row.Shift_End !== "Not Mentioned" && row.Shift_Start === row.Shift_End) {
+        setStatus("تحذير: وقت بداية الدوام ونهايته متطابقان.", true);
+        return;
+      }
+
+      const isDup = rows.some(r =>
+        r.Company_Name !== "Not Mentioned" &&
+        r.Company_Name.toLowerCase() === row.Company_Name.toLowerCase() &&
+        r.Job_Title_Raw === row.Job_Title_Raw &&
+        r.Posted_Date === row.Posted_Date
+      );
+      if (isDup) {
+        setStatus("تحذير: يوجد سجل مكرر لنفس الشركة والوظيفة والتاريخ.", true);
+        return;
+      }
+
+      rows.push(row);
+      localStorage.setItem(ROWS_KEY, JSON.stringify(rows));
+      document.getElementById("Job_Title_Raw").value = "";
+      document.getElementById("Job_Category").value = "";
+      document.getElementById("Salary_Amount").value = "";
+      setStatus(`تم حفظ السجل ${row.Post_ID}.`);
+      renderTable();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      if (!confirm("تنبيه: هل تم التنسيق مع بقية الأطراف قبل تصدير ملف CSV؟")) return;
+      const esc = v => `"${String(v ?? "").replaceAll('"', '""')}"`;
+      const csv = "\uFEFF" + [
+        COLUMNS.map(esc).join(","),
+        ...rows.map(r => COLUMNS.map(c => esc(r[c])).join(","))
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `iraq_jobs_2026_${todayStr()}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    document.getElementById("importFile").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const records = parseCSV(text);
+      if (records.length < 2) {
+        setStatus("تحذير: ملف CSV فارغ أو غير صالح.", true);
+        return;
+      }
+      const headers = records[0].map(h => h.trim());
+      let added = 0;
+
+      for (let i = 1; i < records.length; i++) {
+        const vals = records[i];
+        const obj = {};
+        COLUMNS.forEach(c => {
+          const idx = headers.indexOf(c);
+          const v = idx >= 0 ? (vals[idx] || "").trim() : "";
+          obj[c] = v || "Not Mentioned";
+        });
+        if (!/^P-\d+$/.test(obj.Post_ID)) obj.Post_ID = nextId();
+        if (obj.Platform !== "Not Mentioned" && !platforms.includes(obj.Platform)) {
+          platforms.push(obj.Platform);
+        }
+        rows.push(obj);
+        added++;
+      }
+
+      savePlatforms();
+      localStorage.setItem(ROWS_KEY, JSON.stringify(rows));
+      renderPlatformSelect();
+      renderTable();
+      e.target.value = "";
+      setStatus(`تم دمج ${added} سجل من ملف CSV بنجاح.`);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!confirm("تحذير: تأكد من التنسيق مع الفريق أولاً. سيتم مسح جميع السجلات المحلية نهائياً.")) return;
+      rows = [];
+      localStorage.removeItem(ROWS_KEY);
+      renderTable();
+      setStatus("تم مسح السجلات المحلية.", true);
+    });
+
+    renderPlatformSelect();
+    syncSalaryField();
+    renderTable();
+  </script>
+</body>
+</html>
